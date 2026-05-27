@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Institutional Analysis Terminal</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#030810;font-family:'JetBrains Mono',monospace;color:#b8ccd8}
+.term{max-width:1200px;margin:20px auto;border:1px solid rgba(255,168,0,0.2);border-radius:10px;overflow:hidden;background:#060b12;display:flex;flex-direction:column;min-height:calc(100vh - 40px)}
+.hdr{background:#0a1219;border-bottom:1px solid rgba(255,168,0,0.25);padding:11px 18px;display:flex;align-items:center;justify-content:space-between}
+.logo{color:#f0a500;font-size:12px;font-weight:700;letter-spacing:3px}
+.status{display:flex;align-items:center;gap:8px;font-size:10px;color:#4a6070}
+.dot{width:6px;height:6px;border-radius:50%;background:#00c878;animation:blink 1.5s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.body{display:grid;grid-template-columns:1fr 210px;flex:1}
+.main{padding:16px;border-right:1px solid rgba(255,168,0,0.08);display:flex;flex-direction:column;gap:10px}
+.side{background:#070d14;padding:12px;overflow-y:auto;display:flex;flex-direction:column}
+.lbl{font-size:9px;color:#4a6070;letter-spacing:2px;text-transform:uppercase;margin-bottom:3px}
+.row{display:flex;gap:8px;align-items:flex-end}
+.ticker{background:#0a1520;border:1px solid rgba(255,168,0,0.3);color:#f0a500;font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:700;padding:9px 13px;width:100%;letter-spacing:2px;outline:none;border-radius:4px;text-transform:uppercase}
+.ticker:focus{border-color:rgba(255,168,0,.7);box-shadow:0 0 0 2px rgba(255,168,0,.08)}
+.ticker::placeholder{color:#1e3040;font-weight:400;font-size:12px}
+.btn{background:#f0a500;color:#060b12;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;letter-spacing:1.5px;padding:9px 16px;border:none;cursor:pointer;border-radius:4px;height:40px;white-space:nowrap}
+.btn:hover{background:#ffc030}
+.btn:disabled{background:#3a3000;color:#6a5000;cursor:not-allowed}
+.tags{display:flex;gap:5px;flex-wrap:wrap}
+.tag{font-size:9px;padding:3px 10px;border-radius:2px;border:1px solid;cursor:pointer;background:transparent;letter-spacing:1px}
+.tag:hover{opacity:.7}
+.t1{color:#f0a500;border-color:rgba(255,168,0,.25)}
+.t2{color:#7ac4e0;border-color:rgba(122,196,224,.25)}
+.t3{color:#a855f7;border-color:rgba(168,85,247,.25)}
+.t4{color:#f9d423;border-color:rgba(249,212,35,.25)}
+.t5{color:#00b4d8;border-color:rgba(0,180,216,.25)}
+.t6{color:#a855f7;border-color:rgba(168,85,247,.25)}
+.t7{color:#ff4d4d;border-color:rgba(255,77,77,.25)}
+.t8{color:#4a9eff;border-color:rgba(74,158,255,.25)}
+.ptoggle{background:transparent;border:1px solid rgba(255,168,0,.15);color:#5a7080;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:1px;padding:4px 10px;cursor:pointer;border-radius:3px;text-align:left}
+.ptoggle:hover{border-color:rgba(255,168,0,.4);color:#f0a500}
+.ptxt{background:#0a1520;border:1px solid rgba(255,168,0,.12);color:#6a8a9a;font-family:'JetBrains Mono',monospace;font-size:9px;padding:10px;width:100%;height:140px;resize:vertical;outline:none;border-radius:4px;line-height:1.55}
+.out{background:#0a1219;border:1px solid rgba(255,168,0,.1);border-radius:4px;padding:16px;flex:1;min-height:320px;overflow-y:auto}
+.ph{color:#1e3040;font-size:11px;line-height:2.2;text-align:center;padding-top:40px}
+.cur{display:inline-block;width:8px;height:15px;background:#f0a500;animation:blink 1s infinite;vertical-align:middle;margin-left:2px}
+.spin-wrap{text-align:center;padding:60px 0;color:#4a6070;font-size:11px}
+.spin{border:2px solid rgba(255,168,0,.1);border-top:2px solid #f0a500;border-radius:50%;width:28px;height:28px;animation:spin .7s linear infinite;margin:0 auto 16px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.lsub{color:#243040;font-size:9px;margin-top:10px;line-height:2}
+.outh{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid rgba(255,168,0,.15)}
+.outhl{color:#f0a500;font-size:13px;font-weight:700;letter-spacing:2px}
+.outhr{display:flex;align-items:center;gap:6px;font-size:9px;color:#3a5060}
+.badge{background:rgba(0,200,120,.1);border:1px solid rgba(0,200,120,.25);color:#00c878;padding:2px 8px;border-radius:2px;font-size:8px;letter-spacing:1px}
+.h2{color:#f0a500;font-size:10.5px;font-weight:700;letter-spacing:1.5px;margin:18px 0 7px;padding:4px 0;border-bottom:1px solid rgba(255,168,0,.1);text-transform:uppercase}
+.h3{color:#7ac4e0;font-size:10px;font-weight:600;margin:11px 0 4px}
+.bul{color:#8aaabb;font-size:10px;line-height:1.8;padding-left:15px;position:relative}
+.bul::before{content:"▸";position:absolute;left:0;color:#f0a500;font-size:9px;top:2px}
+.txt{color:#8aaabb;font-size:10px;line-height:1.8}
+.bold{color:#d4b060;font-weight:600}
+.bull{color:#00c878;font-weight:600}
+.bear{color:#ff4d4d;font-weight:600}
+.neut{color:#f0a500;font-weight:600}
+.notrade{background:rgba(255,168,0,.07);border:1px solid rgba(255,168,0,.25);color:#f0a500;font-size:12px;font-weight:700;padding:10px 16px;border-radius:3px;letter-spacing:2px;text-align:center;margin:14px 0}
+.sp{height:3px}
+.cits{margin-top:16px;padding-top:12px;border-top:1px solid rgba(255,168,0,.08)}
+.cit-t{font-size:8px;color:#2a4050;letter-spacing:2px;text-transform:uppercase;margin-bottom:7px}
+.cit{font-size:9px;color:#3a5060;padding:3px 0;display:flex;gap:6px;line-height:1.5}
+.cit-n{color:#f0a500;flex-shrink:0;font-size:8px;margin-top:1px}
+.cit a{color:#3a5060;text-decoration:none;word-break:break-all}
+.cit a:hover{color:#7ac4e0}
+.err{color:#ff4d4d;font-size:10px;padding:9px;background:rgba(255,77,77,.07);border:1px solid rgba(255,77,77,.18);border-radius:3px}
+.st{font-size:8px;letter-spacing:2px;color:#2a4050;margin-bottom:9px;text-transform:uppercase}
+.hi{background:#0a1520;border:1px solid rgba(255,168,0,.07);border-radius:3px;padding:8px;margin-bottom:6px;cursor:pointer}
+.hi:hover{border-color:rgba(255,168,0,.28)}
+.hi.active{border-color:rgba(255,168,0,.5);background:#0d1a28}
+.hit{color:#f0a500;font-size:11px;font-weight:700;letter-spacing:2px}
+.hitime{color:#2a4050;font-size:8.5px;margin-top:2px}
+.hisrc{color:#00c878;font-size:8px;margin-top:2px}
+.hempty{color:#1e3040;font-size:9px;text-align:center;margin-top:24px;line-height:2.2}
+.sdiv{border:none;border-top:1px solid rgba(255,168,0,.06);margin:12px 0}
+.snote{color:#1a3040;font-size:8.5px;line-height:1.8;margin-top:auto}
+.snote span{color:#2a4a5a}
+</style>
+</head>
+<body>
+<div class="term">
+  <div class="hdr">
+    <div class="logo">▣ INSTITUTIONAL ANALYSIS TERMINAL v3.0</div>
+    <div class="status"><div class="dot"></div>PERPLEXITY sonar-pro · LIVE WEB SEARCH</div>
+  </div>
+  <div class="body">
+    <div class="main">
+      <div>
+        <div class="lbl">Activo a analizar</div>
+        <div class="row">
+          <input class="ticker" id="ti" placeholder="BTCUSDT / ETHUSDT / SOLUSDT..." maxlength="20">
+          <button class="btn" id="ab" onclick="run()">▶ ANALIZAR</button>
+        </div>
+      </div>
+      <div class="tags">
+        <span class="tag t1" onclick="st('BTCUSDT')">BTC</span>
+        <span class="tag t2" onclick="st('ETHUSDT')">ETH</span>
+        <span class="tag t3" onclick="st('SOLUSDT')">SOL</span>
+        <span class="tag t4" onclick="st('BNBUSDT')">BNB</span>
+        <span class="tag t5" onclick="st('XRPUSDT')">XRP</span>
+        <span class="tag t6" onclick="st('LINKUSDT')">LINK</span>
+        <span class="tag t7" onclick="st('AVAXUSDT')">AVAX</span>
+        <span class="tag t8" onclick="st('ADAUSDT')">ADA</span>
+      </div>
+      <button class="ptoggle" id="pt" onclick="tp()">⚙ VER / EDITAR PROMPT INSTITUCIONAL ▾</button>
+      <div id="pw" style="display:none">
+        <div class="lbl" style="margin-bottom:4px">Usa <span style="color:#f0a500">{{TICKER}}</span> como placeholder</div>
+        <textarea class="ptxt" id="pa"></textarea>
+      </div>
+      <div id="ew"></div>
+      <div class="out" id="ow">
+        <div class="ph">
+          <div style="font-size:26px;margin-bottom:12px;color:#1a2a35">▣</div>
+          Selecciona un par y presiona ANALIZAR<div class="cur"></div>
+          <div style="margin-top:18px;font-size:9px;color:#1a2a35;line-height:2.2">
+            Búsqueda web real · Perplexity sonar-pro<br>
+            TradingView · CoinGlass · CryptoQuant · CoinAnk<br>
+            BTC.D · USDT.D · TOTAL2 · 1D → 4H → 15m
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="side">
+      <div class="st">Historial sesión</div>
+      <div id="hl"><div class="hempty">Sin análisis aún.<br><br>Máx. 10 por sesión.</div></div>
+      <hr class="sdiv">
+      <div class="snote">
+        <span>Motor:</span> sonar-pro<br>
+        <span>Búsqueda:</span> Tiempo real<br>
+        <span>Fuentes:</span> TradingView, CoinGlass, CryptoQuant, CoinAnk<br>
+        <span>Macro:</span> BTC.D · USDT.D · TOTAL2<br>
+        <span>TF:</span> 1D · 4H · 15m<br><br>
+        ⚠ No es consejo financiero.
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const P=`ACTIVO A ANALIZAR:
+{{TICKER}}
+
+Actúa como un trader institucional profesional especializado en criptomonedas, derivados, análisis de liquidez, flujo de capital, market structure, smart money concepts, y gestión avanzada de riesgo.
+
+Tu objetivo NO es describir indicadores por separado. Tu objetivo es construir una lectura integrada del mercado, priorizando: confluencias, probabilidades, contradicciones, comportamiento del smart money, contexto macro crypto, y ventaja estadística.
+
+Debes pensar como un operador de hedge fund, un market maker, o un desk profesional de derivados.
+
+PRINCIPIOS OBLIGATORIOS:
+- Piensa en probabilidades, no en certezas
+- No hagas hype. No fuerces operaciones
+- Si no hay claridad → NO TRADE
+- Prioriza preservación de capital
+- Explica contradicciones del mercado
+- Detecta posibles trampas y manipulación
+- Diferencia comportamiento retail vs institucional
+- Diferencia entre movimiento impulsivo genuino y movimiento impulsado por apalancamiento
+
+FUENTES — busca información actual de:
+- TradingView (estructura del precio, tendencia, niveles)
+- CoinGlass (liquidaciones, open interest, funding, heatmaps)
+- CoinAnk (sentimiento y flujo de mercado)
+- CryptoQuant (datos on-chain y comportamiento de grandes actores)
+
+CONTEXTO MACRO — integra (NO describas por separado):
+- BTC.D → rotación BTC vs altcoins
+- USDT.D → apetito/aversión al riesgo
+- TOTAL2 → fortaleza real del mercado
+
+TEMPORALIDADES (jerarquía):
+- 1D → contexto macro (mayor peso)
+- 4H → estructura operativa
+- 15m → ejecución y confirmación
+
+## 1. CONTEXTO GLOBAL
+Tendencia dominante, estructura macro, fase del mercado. Quién controla el mercado. Clasifica: claro / indeciso / manipulativo.
+
+## 2. ESTRUCTURA Y LIQUIDEZ
+Swing highs/lows, equal highs/lows, liquidity pools, order blocks, fair value gaps. Detecta: liquidity grabs, fake breakouts, stop hunts, squeezes.
+
+## 3. DERIVADOS Y POSICIONAMIENTO
+Open Interest, Funding Rate, liquidaciones, Long/Short ratio. ¿Sobreapalancado? Divergencias precio/OI/funding.
+
+## 4. VOLUMEN Y FLUJO DE DINERO
+Entrada/salida de capital, absorción, volumen anómalo. Quién domina: compradores o vendedores.
+
+## 5. CONFLUENCIAS CLAVE
+Las 2–3 zonas más importantes. Por qué son críticas.
+
+## 6. SETUP OPERATIVO (SOLO SI EXISTE)
+Si NO hay ventaja: **⚠ NO TRADE**. Si existe: dirección, entrada, confirmación, invalidación, SL, TP1/TP2, R/R, probabilidad.
+
+## 7. ESCENARIOS
+- Principal (probabilidad %)
+- Alternativo (probabilidad %)
+- Invalidación
+
+## 8. AUTOCRÍTICA
+Debilidades, sesgos, riesgos ocultos. ¿Qué podría estar viendo mal el mercado? ¿Qué podría estar viendo mal YO?
+
+## 9. CONCLUSIÓN INSTITUCIONAL
+Qué hace el smart money, dónde está el retail emocionalmente, sostenibilidad del movimiento, riesgo más ignorado.
+
+DISCLAIMER: Análisis educativo. No constituye consejo financiero.`;
+
+let hist=[],pvis=false;
+document.getElementById('pa').value=P;
+document.getElementById('ti').addEventListener('input',e=>e.target.value=e.target.value.toUpperCase());
+document.getElementById('ti').addEventListener('keydown',e=>e.key==='Enter'&&run());
+
+function st(t){document.getElementById('ti').value=t;document.getElementById('ti').focus()}
+function tp(){
+  pvis=!pvis;
+  document.getElementById('pw').style.display=pvis?'block':'none';
+  document.getElementById('pt').textContent=pvis?'⚙ OCULTAR PROMPT ▴':'⚙ VER / EDITAR PROMPT INSTITUCIONAL ▾';
+}
+function e(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function ri(t){
+  t=e(t);
+  t=t.replace(/\*\*([^*]+)\*\*/g,'<span class="bold">$1</span>');
+  t=t.replace(/⚠\s*NO TRADE/gi,'<div class="notrade">⚠ NO TRADE — Sin ventaja estadística clara</div>');
+  t=t.replace(/🟢/g,'<span class="bull">🟢</span>');
+  t=t.replace(/🔴/g,'<span class="bear">🔴</span>');
+  t=t.replace(/🟡/g,'<span class="neut">🟡</span>');
+  return t;
+}
+function md(text){
+  return text.split('\n').map(l=>{
+    if(!l.trim())return'<div class="sp"></div>';
+    if(l.startsWith('## '))return`<div class="h2">${e(l.slice(3))}</div>`;
+    if(l.startsWith('### '))return`<div class="h3">${e(l.slice(4))}</div>`;
+    if(/^[-*]\s/.test(l))return`<div class="bul">${ri(l.slice(2))}</div>`;
+    if(/^\d+\.\s/.test(l))return`<div class="bul">${ri(l.replace(/^\d+\.\s/,''))}</div>`;
+    return`<div class="txt">${ri(l)}</div>`;
+  }).join('');
+}
+function cits(c){
+  if(!c||!c.length)return'';
+  return`<div class="cits"><div class="cit-t">Fuentes consultadas (${c.length})</div>${c.slice(0,8).map((u,i)=>{
+    let d=u;try{d=new URL(u).hostname.replace('www.','')}catch(x){}
+    return`<div class="cit"><span class="cit-n">[${i+1}]</span><a href="${e(u)}" target="_blank" rel="noopener">${e(d)}</a></div>`;
+  }).join('')}</div>`;
+}
+function show(ticker,text,c,n){
+  document.getElementById('ow').innerHTML=`
+    <div class="outh">
+      <div class="outhl">▣ ${e(ticker)}</div>
+      <div class="outhr"><div class="badge">● LIVE</div>${n?n+' fuentes':''}</div>
+    </div>${md(text)}${cits(c)}`;
+  document.getElementById('ow').scrollTop=0;
+}
+function uh(){
+  const el=document.getElementById('hl');
+  if(!hist.length){el.innerHTML='<div class="hempty">Sin análisis aún.<br><br>Máx. 10 por sesión.</div>';return}
+  el.innerHTML=hist.map((h,i)=>`
+    <div class="hi${h.active?' active':''}" onclick="lh(${i})">
+      <div class="hit">${e(h.ticker)}</div>
+      <div class="hitime">${h.time}</div>
+      ${h.cn?`<div class="hisrc">● ${h.cn} fuentes</div>`:''}
+    </div>`).join('');
+}
+function lh(i){hist.forEach((h,j)=>h.active=j===i);uh();show(hist[i].ticker,hist[i].text,hist[i].c,hist[i].cn)}
+
+async function run(){
+  const ticker=document.getElementById('ti').value.trim().toUpperCase();
+  if(!ticker)return;
+  const prompt=document.getElementById('pa').value.replace(/\{\{TICKER\}\}/g,ticker);
+  document.getElementById('ab').disabled=true;
+  document.getElementById('ew').innerHTML='';
+  document.getElementById('ow').innerHTML=`
+    <div class="spin-wrap">
+      <div class="spin"></div>
+      Analizando <span style="color:#f0a500;font-weight:700">${e(ticker)}</span> con búsqueda web real...
+      <div class="lsub">Consultando TradingView · CoinGlass · CryptoQuant · CoinAnk<br>Contexto macro: BTC.D · USDT.D · TOTAL2<br>Motor: Perplexity sonar-pro</div>
+    </div>`;
+  try{
+    const res=await fetch('/api/analyze',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({prompt})
+    });
+    const data=await res.json();
+    if(!res.ok)throw new Error(data.error||`HTTP ${res.status}`);
+    const text=data.choices?.[0]?.message?.content||'Sin respuesta.';
+    const c=data.citations||[];
+    const now=new Date();
+    const time=now.toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'})+' · '+now.toLocaleDateString('es-CO',{day:'2-digit',month:'2-digit'});
+    hist.forEach(h=>h.active=false);
+    hist.unshift({ticker,text,c,cn:c.length,time,active:true});
+    hist=hist.slice(0,10);
+    uh();show(ticker,text,c,c.length);
+  }catch(err){
+    document.getElementById('ew').innerHTML=`<div class="err">⚠ ${e(err.message||'Error de conexión')}</div>`;
+    document.getElementById('ow').innerHTML='<div class="ph">Error al obtener análisis.<br>Revisa Vercel → Functions log.</div>';
+  }finally{
+    document.getElementById('ab').disabled=false;
+  }
+}
+</script>
+</body>
+</html>
